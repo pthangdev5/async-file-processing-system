@@ -26,7 +26,7 @@ export async function waitForDatabase(pool, { retries = 20, delayMs = 1500 } = {
 }
 
 export async function ensureSchema(pool) {
-  const initSqlPath = path.resolve(__dirname, '../../db/init.sql');
+  const initSqlPath = path.resolve(__dirname, '../db/init.sql');
   const sql = await fs.readFile(initSqlPath, 'utf8');
   await pool.query(sql);
 }
