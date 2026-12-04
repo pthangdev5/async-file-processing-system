@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đề tài 05 - Hệ thống xử lý tệp bất đồng bộ</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>Hệ thống xử lý tệp bất đồng bộ</h1>
+        <p class="subtitle">Client &rarr; File API &rarr; RabbitMQ &rarr; Processing Worker &rarr; File Storage + PostgreSQL</p>
+      </div>
+      <div class="pill" id="healthBadge">Đang kiểm tra API...</div>
+    </div>
+  </header>
+
+  <main class="container grid">
+    <section class="card">
+      <h2>1. Tải tệp &amp; Tạo Job xử lý</h2>
+      <form id="uploadForm" class="form">
+        <div class="field">
+          <label for="fileInput">Chọn tệp cần xử lý</label>
+          <input type="file" id="fileInput" name="file" required />
+          <small class="hint">Ảnh (PNG/JPG/WEBP) hỗ trợ tạo thumbnail, chuyển đổi định dạng và nén ZIP. Mọi tệp khác hỗ trợ nén ZIP.</small>
+        </div>
+
+        <div class="field">
+          <label for="operationSelect">Loại xử lý</label>
+          <select id="operationSelect" name="operation">
+            <option value="thumbnail">Tạo Thumbnail (thumbnail)</option>
+            <option value="convert">Chuyển đổi định dạng ảnh (convert)</option>
+            <option value="compress">Nén tệp thành ZIP (compress)</option>
+          </select>
+        </div>
+
+        <div id="thumbnailOptions" class="options-group">
+          <div class="row-2">
+            <div class="field">
+              <label for="thumbWidth">Chiều rộng (px)</label>
+              <input type="number" id="thumbWidth" value="300" min="32" max="2048" />
+            </div>
+            <div class="field">
+              <label for="thumbHeight">Chiều cao (px)</label>
+              <input type="number" id="thumbHeight" value="300" min="32" max="2048" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="thumbFit">Chế độ cắt ảnh (fit)</label>
+            <select id="thumbFit">
+              <option value="cover">cover (lấp đầy khung)</option>
+              <option value="inside">inside (giữ nguyên tỉ lệ)</option>
+              <option value="contain">contain</option>
+              <option value="fill">fill</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="convertOptions" class="options-group hidden">
+          <div class="row-2">
+            <div class="field">
+              <label for="targetFormat">Định dạng đích</label>
+              <select id="targetFormat">
+                <option value="webp">WEBP (.webp)</option>
+                <option value="jpeg">JPEG (.jpg)</option>
+                <option value="png">PNG (.png)</option>
+                <option value="avif">AVIF (.avif)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="convertQuality">Chất lượng (10-100)</label>
+              <input type="number" id="convertQuality" value="85" min="10" max="100" />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submitBtn">Gửi tệp &amp; Đưa vào hàng đợi</button>
+        <div id="formMessage" class="message hidden"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>2. Danh sách Job xử lý</h2>
+        <div class="controls">
+          <select id="statusFilter">
+            <option value="">Tất cả trạng thái</option>
+            <option value="Pending">Pending</option>
+            <option value="Processing">Processing</option>
+            <option value="Completed">Completed</option>
+            <option value="Failed">Failed</option>
+          </select>
+          <button type="button" class="btn-secondary" id="refreshBtn">Làm mới</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tệp nguồn</th>
+              <th>Loại xử lý</th>
+              <th>Trạng thái</th>
+              <th>Thời gian</th>
+              <th>Kết quả</th>
+            </tr>
+          </thead>
+          <tbody id="jobsTableBody">
+            <tr>
+              <td colspan="5" class="empty">Chưa có job nào.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <section class="container">
+    <div id="jobDetailCard" class="card hidden">
+      <div class="card-header">
+        <h2>Chi tiết Job</h2>
+        <button type="button" class="btn-secondary" id="closeDetailBtn">Đóng</button>
+      </div>
+      <div id="jobDetailContent"></div>
+    </div>
+  </section>
+
+  <script src="/app.js"></script>
+</body>
+</html>
